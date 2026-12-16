@@ -17,6 +17,9 @@
 <meta property="og:image:alt" content="A hillside bunker with an open vault door in Resurgence">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 	@font-face {
 		font-family: "Schibsted Grotesk";
@@ -244,16 +247,18 @@
 		.split { grid-template-columns: 16rem minmax(0, 1fr); gap: calc(1.5 * var(--u)); align-items: start; }
 	}
 
-	.pwrap { position: relative; isolation: isolate; width: 100%; }
-	.pwrap.tall { max-width: 18rem; }
+	.pwrap { position: relative; z-index: 1; isolation: isolate; width: 100%; }
+	.pwrap.tall { max-width: 18rem; justify-self: center; }
 	.halo { position: absolute; inset: 4% 12%; z-index: -1; width: 76%; height: 92%; filter: blur(56px) saturate(1.8) brightness(1.5); opacity: .4; pointer-events: none; }
 	.player { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: #0c0c0c; border: 1px solid var(--line); }
 	.player video { display: block; width: 100%; height: auto; cursor: pointer; }
 	.player .big { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 	.player .big svg { width: 20px; height: 20px; margin-left: 3px; }
 	.player.playing .big { display: none; }
-	.bar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 999px; background: rgb(0 0 0 / .62); border: 1px solid var(--btn-line); transition: opacity .3s ease; }
+	.bar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 999px; background: rgb(0 0 0 / .62); border: 1px solid var(--btn-line); transition: opacity .3s ease, visibility 0s; }
 	.player.playing:not(:hover):not(:focus-within) .bar { opacity: 0; }
+	.player:not(.playing) .bar { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
+	.pwrap.open .player:not(.playing) .bar { opacity: 1; visibility: visible; }
 	.bar .round { width: 34px; height: 34px; }
 	.bar .round svg { width: 14px; height: 14px; }
 	.track { position: relative; flex: 1; height: 34px; cursor: pointer; touch-action: none; }
@@ -264,7 +269,7 @@
 	.time { min-width: 2.6em; padding-right: 4px; font-size: .875em; font-variant-numeric: tabular-nums; text-align: right; }
 	.player:not(.playing) .i-pause, .player.playing .i-play, .player:not(.muted) .i-off, .player.muted .i-on { display: none; }
 	.pwrap:not(.open) .i-shrink, .pwrap.open .i-enlarge { display: none; }
-	.pwrap.open { isolation: auto; }
+	.pwrap.open { z-index: auto; isolation: auto; }
 	.pwrap.open::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 1px solid #454545; border-radius: var(--r); pointer-events: none; }
 	.pwrap.open .player { position: fixed; z-index: 60; }
 	.scrim { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; cursor: zoom-out; touch-action: none; }
@@ -276,6 +281,7 @@
 	.skills dt { color: var(--dim); }
 	@media (max-width: 767px) {
 		:root { --u: 1.25rem; }
+		footer { padding: calc(1.5 * var(--u)) 0; }
 	}
 	@media (max-width: 480px) {
 		.skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -303,6 +309,20 @@
 			<h2 id="h-res">Resurgence</h2>
 			<p class="dim">Multiplayer game mod · 2022 to 2025</p>
 		</div>
+		<div class="pwrap">
+			<canvas class="halo" width="32" height="18" aria-hidden="true"></canvas>
+			<div class="player">
+				<video src="media/resurgence-playthrough.mp4" poster="img/resurgence-poster.jpg" width="1280" height="720" playsinline preload="metadata" aria-label="Resurgence playthrough video"></video>
+				<button class="round big" type="button" aria-label="Play the Resurgence playthrough"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+				<div class="bar">
+					<button class="round play" type="button" aria-label="Play"><svg class="solid i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="solid i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/></svg></button>
+					<div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="fill"></span></div>
+					<span class="time">0:00</span>
+					<button class="round mute" type="button" aria-label="Mute"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 6l4 4m0-4-4 4"/></svg></button>
+					<button class="round enlarge" type="button" aria-label="Enlarge video"><svg class="i-enlarge" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="i-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
+				</div>
+			</div>
+		</div>
 		<div class="gallery">
 			<div class="shots" id="shots" role="region" aria-label="Resurgence screenshots" tabindex="0">
 				<picture><img src="img/vault-bunker.jpg" width="1080" height="608" alt="A hillside bunker with an open vault door, shipping containers and sandbags" fetchpriority="high" draggable="false"></picture>
@@ -320,20 +340,6 @@
 			<button class="round" type="button" id="prev" aria-label="Previous screenshot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
 			<div class="dots" id="dots"></div>
 			<button class="round" type="button" id="next" aria-label="Next screenshot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
-		</div>
-		<div class="pwrap">
-			<canvas class="halo" width="32" height="18" aria-hidden="true"></canvas>
-			<div class="player">
-				<video src="media/resurgence-playthrough.mp4" poster="img/resurgence-poster.jpg" width="1280" height="720" playsinline preload="metadata" aria-label="Resurgence playthrough video"></video>
-				<button class="round big" type="button" aria-label="Play the Resurgence playthrough"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
-				<div class="bar">
-					<button class="round play" type="button" aria-label="Play"><svg class="solid i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="solid i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/></svg></button>
-					<div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="fill"></span></div>
-					<span class="time">0:00</span>
-					<button class="round mute" type="button" aria-label="Mute"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 6l4 4m0-4-4 4"/></svg></button>
-					<button class="round enlarge" type="button" aria-label="Enlarge video"><svg class="i-enlarge" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="i-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
-				</div>
-			</div>
 		</div>
 		<p>An extraction shooter for Pavlov VR that I designed and built in Unreal Engine with Blueprints, then ran as a live game that reached over 165,000 unique players.</p>
 		<ul class="points">
@@ -630,6 +636,8 @@
 	document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && active) active.close(); });
 	window.addEventListener('resize', () => { if (active) active.fit(); });
 
+	const handheld = matchMedia('(hover: none) and (pointer: coarse)');
+	const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	document.querySelectorAll('.pwrap').forEach((wrap) => {
 		const player = wrap.querySelector('.player');
 		const video = wrap.querySelector('video');
@@ -640,6 +648,8 @@
 		const time = wrap.querySelector('.time');
 		const playButton = wrap.querySelector('.play');
 		const muteButton = wrap.querySelector('.mute');
+		const bigButton = wrap.querySelector('.big');
+		const bar = wrap.querySelector('.bar');
 		let painted = 0;
 
 		function paint(source) {
@@ -682,14 +692,17 @@
 		}
 
 		video.addEventListener('play', () => {
+			const fromBig = document.activeElement === bigButton && bigButton.matches(':focus-visible');
 			document.querySelectorAll('.pwrap video').forEach((other) => { if (other !== video) other.pause(); });
 			player.classList.add('playing');
 			playButton.setAttribute('aria-label', 'Pause');
+			if (fromBig) playButton.focus({ preventScroll: true });
 			requestAnimationFrame(loop);
 		});
 		video.addEventListener('pause', () => {
 			player.classList.remove('playing');
 			playButton.setAttribute('aria-label', 'Play');
+			if (!wrap.classList.contains('open') && bar.contains(document.activeElement)) bigButton.focus({ preventScroll: true });
 			draw();
 		});
 		video.addEventListener('loadedmetadata', draw);
@@ -700,7 +713,7 @@
 			muteButton.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
 		});
 		video.addEventListener('click', toggle);
-		wrap.querySelector('.big').addEventListener('click', toggle);
+		bigButton.addEventListener('click', toggle);
 		playButton.addEventListener('click', toggle);
 		muteButton.addEventListener('click', () => { video.muted = !video.muted; });
 
@@ -809,8 +822,22 @@
 				else if (state === 'opening') glide(center(), 1, () => { state = 'open'; });
 			}
 		};
+		// Phones and tablets open the device's own fullscreen player instead:
+		// the iOS player through webkitEnterFullscreen, Android's through the Fullscreen API.
+		function fullscreen() {
+			try {
+				if (ios && video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+				else if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+				else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+			} catch (error) {}
+		}
+		document.addEventListener('fullscreenchange', () => { video.controls = document.fullscreenElement === video; });
+		function label() { if (state === 'closed') enlargeButton.setAttribute('aria-label', handheld.matches ? 'Full screen' : 'Enlarge video'); }
+		label();
+		handheld.addEventListener('change', label);
 		enlargeButton.addEventListener('click', () => {
 			if (state === 'open' || state === 'opening') view.close();
+			else if (handheld.matches) fullscreen();
 			else view.open();
 		});
 		player.addEventListener('keydown', (event) => {
