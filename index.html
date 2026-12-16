@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marcus Oberdorfer portfolio</title>
+<meta name="claude:search" content="A personal portfolio site for a computer science and game design student, showing a multiplayer VR game mod with a screenshot carousel and a playthrough video, a museum guide web app with its demo video, and an Unreal Engine project video. Visitors swipe through screenshots, play and enlarge the videos and open project links. Minimal black page with left-aligned text, rounded images and small dark pill buttons, like a developer's portfolio.">
+<meta name="description" content="Games, web apps and interactive 3D by Marcus Oberdorfer, Computer Science and Game Design at UC Santa Cruz.">
+<link rel="canonical" href="https://marcusoberdorfer.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://marcusoberdorfer.com/">
+<meta property="og:title" content="Marcus Oberdorfer">
+<meta property="og:description" content="Games, web apps and interactive 3D by Marcus Oberdorfer, Computer Science and Game Design at UC Santa Cruz.">
+<meta property="og:image" content="https://marcusoberdorfer.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hillside bunker with an open vault door in Resurgence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<style>
+	@font-face {
+		font-family: "Schibsted Grotesk";
+		font-style: normal;
+		font-weight: 400 600;
+		font-display: swap;
+		src: url("fonts/schibsted-grotesk.woff2") format("woff2");
+	}
+
+	:root {
+		--font: "Schibsted Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+		--base: clamp(16px, 4.1vw, 17px);
+		--fg: #ededed;
+		--dim: #a8a8a8;
+		--line: #2a2a2a;
+		--u: 1.5rem;
+		--r: 1.25rem;
+		--btn: #0c0c0c;
+		--btn-hover: #1a1a1a;
+		--btn-line: #2e2e2e;
+		--btn-line-hover: #4a4a4a;
+		--sheen: linear-gradient(180deg, rgb(255 255 255 / .085), rgb(255 255 255 / .028) 42%, rgb(255 255 255 / 0) 72%);
+		--ease: transparent, rgb(0 0 0 / .028) 10%, rgb(0 0 0 / .104) 20%, rgb(0 0 0 / .216) 30%, rgb(0 0 0 / .352) 40%, rgb(0 0 0 / .500) 50%, rgb(0 0 0 / .648) 60%, rgb(0 0 0 / .784) 70%, rgb(0 0 0 / .896) 80%, rgb(0 0 0 / .972) 90%, #000;
+		color-scheme: dark;
+	}
+	:root[data-theme] { color-scheme: dark; }
+
+	*, ::before, ::after { box-sizing: border-box; }
+	html { background: #000; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+	body { margin: 0; overflow-x: clip; background: #000; color: var(--fg); font: 400 var(--base)/1.55 var(--font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+	h1, h2, p, ul, dl, dd { margin: 0; padding: 0; font: inherit; }
+	ul { list-style: none; }
+	a { color: inherit; text-decoration: none; -webkit-user-drag: none; }
+	img { display: block; max-width: 100%; pointer-events: none; }
+	img, video, picture, .gallery, .player { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+	:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+	.dim { color: var(--dim); }
+
+	main, footer { width: min(45rem, 100% - 2 * var(--u)); margin-inline: auto; }
+	main { display: grid; grid-template-columns: minmax(0, 1fr); }
+	header { display: grid; gap: var(--u); justify-items: start; padding: calc(3 * var(--u)) 0 calc(2 * var(--u)); }
+	h1 { font-size: 1.5em; font-weight: 500; line-height: 1.15; letter-spacing: -.01em; }
+	header p { max-width: 34em; }
+	section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); padding: calc(2 * var(--u)) 0; border-top: 1px solid var(--line); }
+	section > * { position: relative; }
+	.head { display: grid; gap: .1em; }
+	h2 { font-size: 1.15em; font-weight: 500; line-height: 1.3; }
+	section p { max-width: 36em; }
+	.points { display: grid; gap: .4em; color: var(--dim); }
+	.points li { position: relative; padding-left: 1.1em; }
+	.points li::before { content: ""; position: absolute; left: .1em; top: .62em; width: .32em; height: .32em; border-radius: 50%; background: #5c5c5c; }
+	.note { color: var(--dim); font-size: .875em; }
+	footer { padding: calc(2 * var(--u)) 0 calc(3 * var(--u)); border-top: 1px solid var(--line); color: var(--dim); font-size: .875em; }
+
+	.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+	.btn, .round {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: #f2f2f2;
+		background: var(--sheen) padding-box var(--btn);
+		border: 1px solid var(--btn-line);
+		cursor: pointer;
+		font: inherit;
+		transition: background-color .3s ease, border-color .3s ease;
+	}
+	.btn { min-height: 44px; padding: 0 1.15em; border-radius: 999px; font-size: .875em; font-weight: 500; line-height: 1; white-space: nowrap; }
+	.round { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+	.round svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+	.round svg.solid { fill: currentColor; stroke: none; }
+	.btn:hover, .round:hover { background-color: var(--btn-hover); border-color: var(--btn-line-hover); }
+	.btn:active, .round:active { background-color: #000; }
+
+	.gallery {
+		--reach: clamp(var(--u), (100vw - 45rem) / 2, 9 * var(--u));
+		--fifth: min(9rem, 20vw - .4 * var(--u));
+		--inward: min(2 * var(--travel, 0px), .7 * var(--fifth), 9 * var(--u) - var(--reach));
+		--fade: calc(var(--reach) + var(--inward));
+		--room: calc(6 * var(--u));
+		--gap: var(--reach);
+		position: relative;
+		width: 100%;
+		cursor: grab;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.gallery.dragging { cursor: grabbing; }
+	.shots {
+		--mask:
+			linear-gradient(to right, var(--ease)) left / var(--fade) 100% no-repeat,
+			linear-gradient(#000 0 0) center / calc(100% - 2 * var(--fade) + 2px) 100% no-repeat,
+			linear-gradient(to left, var(--ease)) right / var(--fade) 100% no-repeat;
+		position: relative;
+		display: flex;
+		gap: var(--gap);
+		margin: calc(-1 * var(--room)) calc(-1 * var(--reach));
+		padding: var(--room) var(--reach);
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scroll-padding-inline: var(--reach);
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		touch-action: manipulation;
+		-webkit-mask: var(--mask);
+		mask: var(--mask);
+		pointer-events: none;
+	}
+	.shots::-webkit-scrollbar { display: none; }
+	.shots picture {
+		position: relative;
+		isolation: isolate;
+		flex: none;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+		pointer-events: auto;
+	}
+	.shots img { width: 100%; height: 100%; object-fit: cover; border: 1px solid #454545; border-radius: var(--r); }
+	.shots picture::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--glow) center / cover;
+		filter: blur(56px) saturate(1.8) brightness(1.5);
+		opacity: .7;
+	}
+	.gallery::before, .gallery::after {
+		content: "";
+		position: absolute;
+		top: calc(-2 * var(--u));
+		bottom: calc(-2 * var(--u));
+		z-index: 1;
+		width: var(--fade);
+		-webkit-backdrop-filter: blur(calc(var(--u) / 3));
+		backdrop-filter: blur(calc(var(--u) / 3));
+		pointer-events: none;
+	}
+	.gallery::before {
+		right: calc(100% - var(--inward));
+		-webkit-mask: linear-gradient(to left, var(--ease));
+		mask: linear-gradient(to left, var(--ease));
+	}
+	.gallery::after {
+		left: calc(100% - var(--inward));
+		-webkit-mask: linear-gradient(to right, var(--ease));
+		mask: linear-gradient(to right, var(--ease));
+	}
+	.shots:focus-visible { outline: none; }
+	.gallery:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; border-radius: var(--r); }
+	.shots.unsnapped { scroll-snap-type: none; }
+	.js:not(.ready) .shots picture + picture { display: none; }
+
+	@property --out-l { syntax: "<length>"; inherits: true; initial-value: 0px; }
+	@property --out-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+	@supports (animation-timeline: view()) {
+		.gallery {
+			--gap: min(var(--reach) / 2, 3 * var(--u));
+			--pitch: calc(5 * var(--fifth) + var(--gap));
+			--depth: calc(20 / 3 * var(--fifth));
+		}
+		.shots picture {
+			view-timeline: --slide inline;
+			view-timeline-inset: calc(var(--reach) - var(--gap));
+			animation: hold linear both, leave linear both;
+			animation-timeline: --slide;
+		}
+		.shots img {
+			--mask:
+				linear-gradient(to right, var(--ease)) left / var(--out-l) 100% no-repeat,
+				linear-gradient(#000 0 0) calc(var(--out-l) - 1px) 0 / max(0px, 100% - var(--out-l) - var(--out-r) + 2px) 100% no-repeat,
+				linear-gradient(to left, var(--ease)) right / var(--out-r) 100% no-repeat;
+			animation: turn linear both;
+			animation-timeline: --slide;
+			-webkit-mask: var(--mask);
+			mask: var(--mask);
+		}
+		.shots picture::before { animation: light linear both; animation-timeline: --slide; }
+	}
+	@keyframes leave {
+		0% { --out-l: 0px; --out-r: var(--pitch); }
+		50% { --out-l: 0px; --out-r: 0px; }
+		100% { --out-l: var(--pitch); --out-r: 0px; }
+	}
+	@keyframes turn {
+		0% { transform: perspective(var(--depth)) rotateY(28deg) scale(.82); opacity: 0; }
+		14% { opacity: .7; }
+		50% { transform: perspective(var(--depth)) rotateY(0deg) scale(1); opacity: 1; }
+		86% { opacity: .7; }
+		100% { transform: perspective(var(--depth)) rotateY(-28deg) scale(.82); opacity: 0; }
+	}
+	@keyframes light {
+		0%, 100% { opacity: 0; }
+		50% { opacity: .7; }
+	}
+	@keyframes hold {
+		0%, 100% { pointer-events: none; }
+		1%, 99% { pointer-events: auto; }
+	}
+
+	.ctl { display: flex; align-items: center; justify-content: center; gap: 12px; }
+	.dots { display: flex; height: 24px; }
+	.dots button {
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 0;
+		background: radial-gradient(circle, currentColor 2.5px, transparent 3px);
+		color: #3a3a3a;
+		cursor: pointer;
+		transition: color .2s;
+	}
+	@media (pointer: fine) {
+		.dots button { width: 20px; }
+	}
+	@media (pointer: coarse) {
+		.shots { pointer-events: auto; }
+	}
+	.dots button:not([aria-current]):hover { color: var(--dim); }
+	.dots [aria-current] { color: var(--fg); }
+
+	.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); }
+	.copy { display: grid; gap: var(--u); align-content: start; }
+	@media (min-width: 700px) {
+		.split { grid-template-columns: 16rem minmax(0, 1fr); gap: calc(1.5 * var(--u)); align-items: start; }
+	}
+
+	.pwrap { position: relative; isolation: isolate; width: 100%; }
+	.pwrap.tall { max-width: 18rem; }
+	.halo { position: absolute; inset: 4% 12%; z-index: -1; width: 76%; height: 92%; filter: blur(56px) saturate(1.8) brightness(1.5); opacity: .4; pointer-events: none; }
+	.player { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: #0c0c0c; border: 1px solid var(--line); }
+	.player video { display: block; width: 100%; height: auto; cursor: pointer; }
+	.player .big { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+	.player .big svg { width: 20px; height: 20px; margin-left: 3px; }
+	.player.playing .big { display: none; }
+	.bar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 999px; background: rgb(0 0 0 / .62); border: 1px solid var(--btn-line); transition: opacity .3s ease; }
+	.player.playing:not(:hover):not(:focus-within) .bar { opacity: 0; }
+	.bar .round { width: 34px; height: 34px; }
+	.bar .round svg { width: 14px; height: 14px; }
+	.track { position: relative; flex: 1; height: 34px; cursor: pointer; touch-action: none; }
+	.track::before, .fill { content: ""; position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; }
+	.track::before { right: 0; background: rgb(255 255 255 / .22); }
+	.fill { width: 0; background: #f2f2f2; }
+	.fill::after { content: ""; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #f2f2f2; }
+	.time { min-width: 2.6em; padding-right: 4px; font-size: .875em; font-variant-numeric: tabular-nums; text-align: right; }
+	.player:not(.playing) .i-pause, .player.playing .i-play, .player:not(.muted) .i-off, .player.muted .i-on { display: none; }
+	.pwrap:not(.open) .i-shrink, .pwrap.open .i-enlarge { display: none; }
+	.pwrap.open { isolation: auto; }
+	.pwrap.open::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 1px solid #454545; border-radius: var(--r); pointer-events: none; }
+	.pwrap.open .player { position: fixed; z-index: 60; }
+	.scrim { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; cursor: zoom-out; touch-action: none; }
+	html.locked { overflow: hidden; }
+
+
+	.skills { display: grid; gap: .5em; }
+	.skills div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 1em; }
+	.skills dt { color: var(--dim); }
+	@media (max-width: 767px) {
+		:root { --u: 1.25rem; }
+	}
+	@media (max-width: 480px) {
+		.skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*, ::before, ::after { transition: none !important; }
+	}
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<main>
+	<header>
+		<h1>Marcus Oberdorfer</h1>
+		<p>Computer Science and Game Design student at UC Santa Cruz, graduating 2028. I build games, web apps and interactive 3D, from gameplay and backend systems to UI.</p>
+		<div class="btns">
+			<a class="btn" href="https://www.linkedin.com/in/marcus-oberdorfer-56a121384/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+			<a class="btn" href="mailto:marcusoberdorfer9@gmail.com">Email</a>
+		</div>
+	</header>
+
+	<section id="resurgence" aria-labelledby="h-res">
+		<div class="head">
+			<h2 id="h-res">Resurgence</h2>
+			<p class="dim">Multiplayer game mod · 2022 to 2025</p>
+		</div>
+		<div class="gallery">
+			<div class="shots" id="shots" role="region" aria-label="Resurgence screenshots" tabindex="0">
+				<picture><img src="img/vault-bunker.jpg" width="1080" height="608" alt="A hillside bunker with an open vault door, shipping containers and sandbags" fetchpriority="high" draggable="false"></picture>
+				<picture><img src="img/deploy-zone.jpg" width="1080" height="608" alt="The deploy zone beneath a cargo plane, with loot and extract boards and supply crates" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/forest-road.jpg" width="1080" height="608" alt="A pickup truck and generator trailer on a foggy forest road beside a red radio mast" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/supply-yard.jpg" width="1080" height="608" alt="A military truck, fuel barrels and stacked supply crates in a forest yard" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/warehouse.jpg" width="1080" height="608" alt="A warehouse packed with shipping containers, crates and pallets of supplies" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/killhouse.jpg" width="1080" height="608" alt="The Killhouse, a two-storey brick building, with a military truck parked beside it" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/radio-tower.jpg" width="1080" height="608" alt="A red radio tower on a hilltop among pine trees" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/bridge.jpg" width="1080" height="608" alt="A wooden bridge leading to a cabin and a watchtower" loading="lazy" decoding="async" draggable="false"></picture>
+				<picture><img src="img/radar-tower.jpg" width="1080" height="608" alt="A radar tower standing over a shipping container and a generator trailer" loading="lazy" decoding="async" draggable="false"></picture>
+			</div>
+		</div>
+		<div class="ctl">
+			<button class="round" type="button" id="prev" aria-label="Previous screenshot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+			<div class="dots" id="dots"></div>
+			<button class="round" type="button" id="next" aria-label="Next screenshot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+		</div>
+		<div class="pwrap">
+			<canvas class="halo" width="32" height="18" aria-hidden="true"></canvas>
+			<div class="player">
+				<video src="media/resurgence-playthrough.mp4" poster="img/resurgence-poster.jpg" width="1280" height="720" playsinline preload="metadata" aria-label="Resurgence playthrough video"></video>
+				<button class="round big" type="button" aria-label="Play the Resurgence playthrough"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+				<div class="bar">
+					<button class="round play" type="button" aria-label="Play"><svg class="solid i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="solid i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/></svg></button>
+					<div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="fill"></span></div>
+					<span class="time">0:00</span>
+					<button class="round mute" type="button" aria-label="Mute"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 6l4 4m0-4-4 4"/></svg></button>
+					<button class="round enlarge" type="button" aria-label="Enlarge video"><svg class="i-enlarge" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="i-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
+				</div>
+			</div>
+		</div>
+		<p>An extraction shooter for Pavlov VR that I designed and built in Unreal Engine with Blueprints, then ran as a live game that reached over 165,000 unique players.</p>
+		<ul class="points">
+			<li>Island map and core systems: plane-drop deployment, tiered loot, keycard caches and prestige progression</li>
+			<li>Server persistence for inventory, currency, player trading and rotating shops, plus Stripe payments</li>
+			<li>Minimal VR-native UI, including a wrist-mounted GPS that players check with a glance instead of a button press</li>
+			<li>Ported from PC VR to standalone Meta Quest 2/3</li>
+			<li>Live operations and a Discord community with a moderator team</li>
+		</ul>
+		<div class="btns">
+			<a class="btn" href="https://youtube.com/playlist?list=PLSSOyJOQGBEc&amp;si=89_Pz6mVqojEts0O" target="_blank" rel="noopener noreferrer">Community videos</a>
+			<a class="btn" href="https://resurgence.live" target="_blank" rel="noopener noreferrer">Resurgence.live</a>
+		</div>
+	</section>
+
+	<section id="tactic" aria-labelledby="h-tac">
+		<div class="head">
+			<h2 id="h-tac">Tactic</h2>
+			<p class="dim">Museum XR Guide · Internship · 2026</p>
+		</div>
+		<div class="split">
+			<div class="pwrap tall">
+			<canvas class="halo" width="24" height="42" aria-hidden="true"></canvas>
+			<div class="player">
+				<video src="media/tactic-demo.mp4" poster="img/tactic-poster.jpg" width="540" height="960" playsinline preload="metadata" aria-label="Museum XR Guide demo video"></video>
+				<button class="round big" type="button" aria-label="Play video"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+				<div class="bar">
+					<button class="round play" type="button" aria-label="Play"><svg class="solid i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="solid i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/></svg></button>
+					<div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="fill"></span></div>
+					<span class="time">0:00</span>
+					<button class="round mute" type="button" aria-label="Mute"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 6l4 4m0-4-4 4"/></svg></button>
+					<button class="round enlarge" type="button" aria-label="Enlarge video"><svg class="i-enlarge" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="i-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
+				</div>
+			</div>
+			</div>
+			<div class="copy">
+				<p>As primary engineer and UI/UX designer, I built a browser-based app that identifies paintings and sculptures from a phone camera, with no QR codes or label numbers. It was demonstrated with 500+ works from SFMOMA's Fisher Collection.</p>
+				<ul class="points">
+					<li>Artist bios, audio narration and multilingual content</li>
+					<li>Spreadsheet-based content workflow for museum staff</li>
+				</ul>
+				<div class="btns">
+					<a class="btn" href="https://www.tactic.studio/labs" target="_blank" rel="noopener noreferrer">Tactic Labs</a>
+				</div>
+				<p class="note">A Tactic technology demo, not affiliated with SFMOMA.</p>
+			</div>
+		</div>
+	</section>
+
+	<section id="metastage" aria-labelledby="h-meta">
+		<div class="head">
+			<h2 id="h-meta">Metastage</h2>
+			<p class="dim">Unreal Engine project · Internship · 2023</p>
+		</div>
+		<div class="pwrap">
+			<canvas class="halo" width="32" height="18" aria-hidden="true"></canvas>
+			<div class="player">
+				<video src="media/metastage.mp4" poster="img/metastage-poster.jpg" width="1920" height="1080" playsinline preload="metadata" aria-label="Metastage Bon Dance video"></video>
+				<button class="round big" type="button" aria-label="Play the Metastage video"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+				<div class="bar">
+					<button class="round play" type="button" aria-label="Play"><svg class="solid i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="solid i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"/></svg></button>
+					<div class="track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="fill"></span></div>
+					<span class="time">0:00</span>
+					<button class="round mute" type="button" aria-label="Mute"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 6l4 4m0-4-4 4"/></svg></button>
+					<button class="round enlarge" type="button" aria-label="Enlarge video"><svg class="i-enlarge" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><svg class="i-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg></button>
+				</div>
+			</div>
+		</div>
+		<p>Traditional Japanese dance captured as 4D volumetric video and built into an interactive Unreal Engine scene, optimized for performance in VR.</p>
+	</section>
+
+	<section id="skills" aria-labelledby="h-skills">
+		<h2 id="h-skills">Skills</h2>
+		<dl class="skills">
+			<div><dt>Game engines</dt><dd>Unity, Unreal Engine</dd></div>
+			<div><dt>Languages</dt><dd>C++, C#, C, Rust, TypeScript, JavaScript, Python</dd></div>
+			<div><dt>XR</dt><dd>VR and AR, Meta Quest, SteamVR</dd></div>
+			<div><dt>Frontend</dt><dd>React, HTML/CSS</dd></div>
+			<div><dt>Backend</dt><dd>Node.js, AWS, Linux (Ubuntu)</dd></div>
+			<div><dt>Design and 3D</dt><dd>UI/UX, Blender, Substance Painter</dd></div>
+			<div><dt>Tools</dt><dd>Git, agentic development</dd></div>
+		</dl>
+	</section>
+</main>
+
+<footer>marcusoberdorfer9@gmail.com · San Francisco, CA</footer>
+
+<script>
+{
+	addEventListener('dragstart', (event) => event.preventDefault());
+}
+{
+	const shots = document.getElementById('shots');
+	const frame = shots.parentNode;
+	const images = shots.querySelectorAll('img');
+	let current = 0;
+	let aim = 0;
+
+	let pitch;
+	function measure() { pitch = shots.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(shots).columnGap); }
+	measure();
+	addEventListener('resize', measure);
+
+	function warm(i) { if (images[i]) images[i].loading = 'eager'; }
+
+	let glide = 0;
+	let gliding = false;
+	let drag = null;
+	let dragged = false;
+	let placed = 0;
+	let strayed = 0;
+	function place(left) {
+		shots.scrollLeft = left;
+		placed = shots.scrollLeft;
+	}
+	function halt() {
+		glide++;
+		gliding = false;
+	}
+	function show(i) {
+		halt();
+		const from = shots.scrollLeft;
+		const to = i * pitch;
+		const length = 200 + 120 * Math.min(3, Math.abs(to - from) / pitch);
+		const mine = glide;
+		let began;
+		aim = i;
+		gliding = true;
+		warm(i);
+		shots.classList.add('unsnapped');
+		requestAnimationFrame(function step(now) {
+			if (mine !== glide) return;
+			began = began || now;
+			const t = Math.min(1, (now - began) / length);
+			place(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+			if (t < 1) return requestAnimationFrame(step);
+			gliding = false;
+			shots.classList.remove('unsnapped');
+			sync();
+		});
+	}
+
+	const dots = Array.from(images, (image, i) => {
+		const dot = document.createElement('button');
+		dot.type = 'button';
+		dot.setAttribute('aria-label', `Screenshot ${i + 1} of ${images.length}`);
+		dot.addEventListener('click', () => show(i));
+		return document.getElementById('dots').appendChild(dot);
+	});
+	dots[0].setAttribute('aria-current', 'true');
+
+	function move(by) { show((aim + by + images.length) % images.length); }
+	document.getElementById('prev').addEventListener('click', () => move(-1));
+	document.getElementById('next').addEventListener('click', () => move(1));
+	shots.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
+		else if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+	});
+
+	function glow() {
+		for (let i = 0; i < images.length; i++) {
+			const image = images[i];
+			if (Math.abs(i - current) < 2 && image.complete && image.currentSrc) {
+				image.parentNode.style.setProperty('--glow', `url("${image.currentSrc}")`);
+			} else {
+				image.parentNode.style.removeProperty('--glow');
+			}
+		}
+	}
+
+	function sync() {
+		const left = shots.scrollLeft;
+		if (Math.abs(left - placed) > 1) {
+			strayed = performance.now();
+			if (!gliding && !drag) shots.classList.remove('unsnapped');
+		}
+		const i = Math.round(left / pitch);
+		frame.style.setProperty('--travel', Math.abs(left - i * pitch).toFixed(1) + 'px');
+		if (!dots[i]) return;
+		if (!shots.classList.contains('unsnapped')) aim = i;
+		if (i === current) return;
+		dots[current].removeAttribute('aria-current');
+		dots[i].setAttribute('aria-current', 'true');
+		current = i;
+		warm(i + 1);
+		glow();
+	}
+	shots.addEventListener('scroll', sync, { passive: true });
+
+	shots.addEventListener('load', glow, true);
+	addEventListener('load', () => warm(1));
+
+	let mouse = false;
+	function drop(event) {
+		if (!drag) return;
+		const moved = event.clientX - drag.x;
+		const from = Math.round(drag.left / pitch);
+		const far = event.type !== 'pointercancel' && Math.abs(moved) > pitch / 8;
+		drag = null;
+		if (!dragged) return;
+		frame.classList.remove('dragging');
+		show(Math.max(0, Math.min(images.length - 1, far ? from - Math.sign(moved) : from)));
+	}
+	frame.addEventListener('pointerdown', (event) => {
+		mouse = event.pointerType === 'mouse';
+		if (!mouse || event.button !== 0) return;
+		drag = { x: event.clientX, left: shots.scrollLeft };
+		dragged = false;
+	});
+	frame.addEventListener('pointermove', (event) => {
+		if (!drag) return;
+		if (!(event.buttons & 1)) return drop(event);
+		const moved = event.clientX - drag.x;
+		if (!dragged) {
+			if (Math.abs(moved) < 5) return;
+			dragged = true;
+			halt();
+			frame.classList.add('dragging');
+			shots.classList.add('unsnapped');
+			try { frame.setPointerCapture(event.pointerId); } catch (error) {}
+		}
+		place(drag.left - moved);
+	});
+	frame.addEventListener('pointerup', drop);
+	frame.addEventListener('pointercancel', drop);
+
+	let finger = null;
+	let watch = 0;
+	function settle() {
+		const mine = ++watch;
+		let last;
+		let since;
+		requestAnimationFrame(function check(now) {
+			if (mine !== watch || gliding || drag) return;
+			const left = shots.scrollLeft;
+			if (left !== last) {
+				last = left;
+				since = now;
+			} else if (now - since > 120) {
+				const i = Math.round(left / pitch);
+				if (shots.classList.contains('unsnapped')) show(aim);
+				else if (dots[i] && Math.abs(left - i * pitch) > 2) show(i);
+				return;
+			}
+			requestAnimationFrame(check);
+		});
+	}
+	function lift(event) {
+		if (!event.touches.length) settle();
+	}
+	shots.addEventListener('touchstart', (event) => {
+		const touch = event.touches[0];
+		finger = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+		watch++;
+	}, { passive: true });
+	shots.addEventListener('touchmove', (event) => {
+		if (!finger || !gliding) return;
+		const touch = event.touches[0];
+		const run = Math.abs(touch.clientX - finger.x);
+		if (run > 4 && run > Math.abs(touch.clientY - finger.y)) halt();
+	}, { passive: true });
+	shots.addEventListener('touchend', lift, { passive: true });
+	shots.addEventListener('touchcancel', lift, { passive: true });
+
+	frame.addEventListener('click', (event) => {
+		if (dragged) dragged = false;
+		else if (event.target !== shots && (mouse || performance.now() - strayed > 100)) show((aim + 1) % images.length);
+	});
+
+	function ready() {
+		document.documentElement.classList.add('ready');
+		glow();
+	}
+	if (images[0].complete) {
+		ready();
+	} else {
+		images[0].addEventListener('load', ready);
+		images[0].addEventListener('error', ready);
+	}
+}
+{
+	const fmt = (seconds) => {
+		const s = Math.max(0, Math.floor(seconds || 0));
+		return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+	};
+	const scrim = document.createElement('div');
+	scrim.className = 'scrim';
+	scrim.hidden = true;
+	document.body.appendChild(scrim);
+	let active = null;
+	scrim.addEventListener('click', () => { if (active) active.close(); });
+	scrim.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
+	scrim.addEventListener('touchmove', (event) => event.preventDefault(), { passive: false });
+	document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && active) active.close(); });
+	window.addEventListener('resize', () => { if (active) active.fit(); });
+
+	document.querySelectorAll('.pwrap').forEach((wrap) => {
+		const player = wrap.querySelector('.player');
+		const video = wrap.querySelector('video');
+		const halo = wrap.querySelector('.halo');
+		const glow = halo ? halo.getContext('2d') : null;
+		const fill = wrap.querySelector('.fill');
+		const track = wrap.querySelector('.track');
+		const time = wrap.querySelector('.time');
+		const playButton = wrap.querySelector('.play');
+		const muteButton = wrap.querySelector('.mute');
+		let painted = 0;
+
+		function paint(source) {
+			if (!glow) return;
+			try { glow.drawImage(source, 0, 0, halo.width, halo.height); } catch (error) {}
+		}
+		if (video.poster) {
+			const still = new Image();
+			still.onload = () => { if (!painted) paint(still); };
+			still.src = video.poster;
+		}
+		function frame() {
+			if (video.readyState >= 2) {
+				paint(video);
+				painted = performance.now();
+			}
+		}
+
+		function draw() {
+			const d = video.duration || 0;
+			const t = video.currentTime || 0;
+			fill.style.width = d ? (t / d * 100) + '%' : '0%';
+			time.textContent = fmt(t);
+			track.setAttribute('aria-valuemax', String(Math.round(d)));
+			track.setAttribute('aria-valuenow', String(Math.round(t)));
+			track.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
+		}
+		function loop(now) {
+			draw();
+			if (now - painted > 125) frame();
+			if (!video.paused) requestAnimationFrame(loop);
+		}
+		function toggle() {
+			if (video.paused) {
+				const started = video.play();
+				if (started && started.catch) started.catch(() => {});
+			} else {
+				video.pause();
+			}
+		}
+
+		video.addEventListener('play', () => {
+			document.querySelectorAll('.pwrap video').forEach((other) => { if (other !== video) other.pause(); });
+			player.classList.add('playing');
+			playButton.setAttribute('aria-label', 'Pause');
+			requestAnimationFrame(loop);
+		});
+		video.addEventListener('pause', () => {
+			player.classList.remove('playing');
+			playButton.setAttribute('aria-label', 'Play');
+			draw();
+		});
+		video.addEventListener('loadedmetadata', draw);
+		video.addEventListener('timeupdate', draw);
+		video.addEventListener('seeked', frame);
+		video.addEventListener('volumechange', () => {
+			player.classList.toggle('muted', video.muted);
+			muteButton.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
+		});
+		video.addEventListener('click', toggle);
+		wrap.querySelector('.big').addEventListener('click', toggle);
+		playButton.addEventListener('click', toggle);
+		muteButton.addEventListener('click', () => { video.muted = !video.muted; });
+
+		let seeking = false;
+		function seek(event) {
+			const box = track.getBoundingClientRect();
+			const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+			if (video.duration) {
+				video.currentTime = x * video.duration;
+				draw();
+			}
+		}
+		track.addEventListener('pointerdown', (event) => {
+			seeking = true;
+			try { track.setPointerCapture(event.pointerId); } catch (error) {}
+			seek(event);
+		});
+		track.addEventListener('pointermove', (event) => { if (seeking) seek(event); });
+		track.addEventListener('pointerup', () => { seeking = false; });
+		track.addEventListener('pointercancel', () => { seeking = false; });
+		track.addEventListener('keydown', (event) => {
+			if (!video.duration) return;
+			if (event.key === 'ArrowRight') { event.preventDefault(); video.currentTime = Math.min(video.duration, video.currentTime + 5); }
+			else if (event.key === 'ArrowLeft') { event.preventDefault(); video.currentTime = Math.max(0, video.currentTime - 5); }
+			draw();
+		});
+
+		// Enlarge: the player leaves a rounded outline in its place and glides to the
+		// middle of the screen over a black overlay. It is never moved in the DOM or
+		// reloaded, so playback carries on through the animation.
+		const enlargeButton = wrap.querySelector('.enlarge');
+		let state = 'closed';
+		let rect = null;
+		let shade = 0;
+		let ratio = 1;
+		let anim = 0;
+		function place() {
+			player.style.left = rect.x + 'px';
+			player.style.top = rect.y + 'px';
+			player.style.width = rect.w + 'px';
+			scrim.style.opacity = String(shade * 0.9);
+			if (halo) halo.style.opacity = String(0.4 * (1 - shade));
+		}
+		function center() {
+			const margin = innerWidth < 600 ? 12 : 32;
+			const w = Math.min(innerWidth - 2 * margin, (innerHeight - 2 * margin - 2) / ratio + 2);
+			const h = (w - 2) * ratio + 2;
+			return { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w };
+		}
+		function home() {
+			const box = wrap.getBoundingClientRect();
+			return { x: box.left, y: box.top, w: box.width };
+		}
+		function glide(to, shadeTo, done) {
+			cancelAnimationFrame(anim);
+			const from = rect;
+			const shadeFrom = shade;
+			const start = performance.now();
+			const step = (now) => {
+				const t = Math.min(1, (now - start) / 500);
+				const e = 1 - Math.pow(1 - t, 4);
+				rect = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e };
+				shade = shadeFrom + (shadeTo - shadeFrom) * e;
+				place();
+				if (t < 1) anim = requestAnimationFrame(step);
+				else { anim = 0; done(); }
+			};
+			anim = requestAnimationFrame(step);
+		}
+		const view = {
+			open() {
+				if (state === 'open' || state === 'opening') return;
+				if (state === 'closed') {
+					document.documentElement.classList.add('locked');
+					const box = player.getBoundingClientRect();
+					ratio = (box.height - 2) / (box.width - 2);
+					rect = { x: box.left, y: box.top, w: box.width };
+					wrap.style.height = box.height + 'px';
+					wrap.classList.add('open');
+					scrim.hidden = false;
+					place();
+				}
+				state = 'opening';
+				active = view;
+				enlargeButton.setAttribute('aria-label', 'Exit enlarged video');
+				glide(center(), 1, () => { state = 'open'; });
+			},
+			close() {
+				if (state === 'closed' || state === 'closing') return;
+				state = 'closing';
+				enlargeButton.setAttribute('aria-label', 'Enlarge video');
+				glide(home(), 0, () => {
+					state = 'closed';
+					active = null;
+					wrap.classList.remove('open');
+					wrap.style.height = '';
+					player.style.left = player.style.top = player.style.width = '';
+					if (halo) halo.style.opacity = '';
+					scrim.hidden = true;
+					scrim.style.opacity = '';
+					document.documentElement.classList.remove('locked');
+				});
+			},
+			fit() {
+				if (state === 'open') { rect = center(); place(); }
+				else if (state === 'opening') glide(center(), 1, () => { state = 'open'; });
+			}
+		};
+		enlargeButton.addEventListener('click', () => {
+			if (state === 'open' || state === 'opening') view.close();
+			else view.open();
+		});
+		player.addEventListener('keydown', (event) => {
+			if (event.key !== 'Tab' || state === 'closed' || state === 'closing') return;
+			const stops = [...player.querySelectorAll('button, [tabindex="0"]')].filter((el) => el.getClientRects().length);
+			const first = stops[0];
+			const last = stops[stops.length - 1];
+			if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+			else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+		});
+		draw();
+	});
+}
+</script>
+</body>
+</html>
