@@ -99,9 +99,11 @@
 		--fifth: min(9rem, 20vw - .4 * var(--u));
 		--inward: min(2 * var(--travel, 0px), .7 * var(--fifth), 9 * var(--u) - var(--reach));
 		--fade: calc(var(--reach) + var(--inward));
-		--room: calc(6 * var(--u));
+		--room: calc(8 * var(--u));
 		--gap: var(--reach);
 		position: relative;
+		z-index: 0;
+		isolation: isolate;
 		width: 100%;
 		cursor: grab;
 		-webkit-tap-highlight-color: transparent;
@@ -151,23 +153,28 @@
 	.gallery::before, .gallery::after {
 		content: "";
 		position: absolute;
-		top: calc(-2 * var(--u));
-		bottom: calc(-2 * var(--u));
+		top: calc(-4 * var(--u));
+		bottom: calc(-4 * var(--u));
 		z-index: 1;
 		width: var(--fade);
+		--feather: linear-gradient(transparent, #000 calc(2 * var(--u)), #000 calc(100% - 2 * var(--u)), transparent);
 		-webkit-backdrop-filter: blur(calc(var(--u) / 3));
 		backdrop-filter: blur(calc(var(--u) / 3));
 		pointer-events: none;
 	}
 	.gallery::before {
 		right: calc(100% - var(--inward));
-		-webkit-mask: linear-gradient(to left, var(--ease));
-		mask: linear-gradient(to left, var(--ease));
+		-webkit-mask: linear-gradient(to left, var(--ease)), var(--feather);
+		-webkit-mask-composite: source-in;
+		mask: linear-gradient(to left, var(--ease)), var(--feather);
+		mask-composite: intersect;
 	}
 	.gallery::after {
 		left: calc(100% - var(--inward));
-		-webkit-mask: linear-gradient(to right, var(--ease));
-		mask: linear-gradient(to right, var(--ease));
+		-webkit-mask: linear-gradient(to right, var(--ease)), var(--feather);
+		-webkit-mask-composite: source-in;
+		mask: linear-gradient(to right, var(--ease)), var(--feather);
+		mask-composite: intersect;
 	}
 	.shots:focus-visible { outline: none; }
 	.gallery:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; border-radius: var(--r); }
@@ -248,7 +255,7 @@
 		.split { grid-template-columns: 16rem minmax(0, 1fr); gap: calc(1.5 * var(--u)); align-items: start; }
 	}
 
-	.pwrap { position: relative; z-index: 1; isolation: isolate; width: 100%; }
+	.pwrap { position: relative; z-index: 2; isolation: isolate; width: 100%; }
 	.pwrap.tall { max-width: 18rem; justify-self: center; }
 	.halo { position: absolute; inset: 4% 12%; z-index: -1; width: 76%; height: 92%; filter: blur(56px) saturate(1.8) brightness(1.5); opacity: .4; pointer-events: none; }
 	.player { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: #0c0c0c; border: 1px solid var(--edge); }
@@ -344,11 +351,11 @@
 		</div>
 		<p>An extraction shooter for Pavlov VR. I designed and built it in Unreal Engine with Blueprints and ran it as a live game, reaching over 165,000 unique players.</p>
 		<ul class="points">
-			<li>Island map and core loop: plane-drop deployment, rarity-tiered loot, keycard-locked caches and prestige progression</li>
-			<li>Server-side persistence for inventory, currency and progression, powering player trading and rotating shops, plus Stripe payments</li>
-			<li>A diegetic wrist-mounted GPS that players read with a glance instead of a button press</li>
-			<li>Ported from PC VR to standalone Meta Quest 2/3, optimized for mobile hardware</li>
-			<li>Live operations and a Discord community with a moderator team</li>
+			<li>Server-side persistence with JSON data for each player's inventory, currency and progression, backing player-to-player trading and rotating-stock marketplaces</li>
+			<li>Ported from PC VR to standalone Meta Quest 2/3, optimizing environments and assets to run on mobile hardware</li>
+			<li>Stripe API integration for secure real-money purchases of digital content</li>
+			<li>Core multiplayer systems: plane-drop deployment, rarity-tiered loot, keycard-locked caches and prestige progression</li>
+			<li>VR-native UI and interactions, including a diegetic wrist-mounted GPS for navigation</li>
 		</ul>
 		<div class="btns">
 			<a class="btn" href="https://youtube.com/playlist?list=PLSSOyJOQGBEc&amp;si=89_Pz6mVqojEts0O" target="_blank" rel="noopener noreferrer">Community videos</a>
