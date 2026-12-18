@@ -66,7 +66,7 @@
 	header { display: grid; gap: var(--u); justify-items: start; padding: calc(3 * var(--u)) 0 calc(2 * var(--u)); }
 	h1 { font-size: 1.5em; font-weight: 500; line-height: 1.15; letter-spacing: -.01em; }
 	header p { max-width: 34em; }
-	section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); padding: calc(2 * var(--u)) 0; border-top: 1px solid var(--line); }
+	section { --reach: clamp(var(--u), (100vw - 45rem) / 2, 9 * var(--u)); --room: calc(8 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); padding: calc(2 * var(--u)) 0; border-top: 1px solid var(--line); }
 	section > * { position: relative; }
 	.head { display: grid; gap: .1em; }
 	h2 { font-size: 1.15em; font-weight: 500; line-height: 1.3; }
@@ -97,11 +97,9 @@
 	.btn:active, .round:active { background-color: #000; }
 
 	.gallery {
-		--reach: clamp(var(--u), (100vw - 45rem) / 2, 9 * var(--u));
 		--fifth: min(9rem, 20vw - .4 * var(--u));
 		--inward: min(2 * var(--travel, 0px), .7 * var(--fifth), 9 * var(--u) - var(--reach));
 		--fade: calc(var(--reach) + var(--inward));
-		--room: calc(8 * var(--u));
 		--gap: var(--reach);
 		position: relative;
 		z-index: 0;
@@ -260,7 +258,28 @@
 
 	.pwrap { position: relative; width: 100%; container-type: inline-size; }
 	.pwrap.tall { max-width: 18rem; justify-self: center; }
-	.halo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; filter: var(--glow-filter); opacity: var(--glow-strength); pointer-events: none; }
+	/* The video glow gets the same box and edge fade as the gallery's .shots, so
+	   both glows are clipped and faded identically. */
+	.halo {
+		--fade: var(--reach);
+		position: absolute;
+		inset: calc(-1 * var(--room)) calc(-1 * var(--reach));
+		z-index: -1;
+		width: calc(100% + 2 * var(--reach));
+		height: calc(100% + 2 * var(--room));
+		padding: var(--room) var(--reach);
+		filter: var(--glow-filter);
+		opacity: var(--glow-strength);
+		-webkit-mask:
+			linear-gradient(to right, var(--ease)) left / var(--fade) 100% no-repeat,
+			linear-gradient(#000 0 0) center / calc(100% - 2 * var(--fade) + 2px) 100% no-repeat,
+			linear-gradient(to left, var(--ease)) right / var(--fade) 100% no-repeat;
+		mask:
+			linear-gradient(to right, var(--ease)) left / var(--fade) 100% no-repeat,
+			linear-gradient(#000 0 0) center / calc(100% - 2 * var(--fade) + 2px) 100% no-repeat,
+			linear-gradient(to left, var(--ease)) right / var(--fade) 100% no-repeat;
+		pointer-events: none;
+	}
 	.player { position: relative; z-index: 2; width: 100%; border-radius: var(--r); overflow: hidden; background: #0c0c0c; border: 1px solid var(--edge); }
 	.player video { display: block; width: 100%; height: auto; cursor: pointer; }
 	.player .big { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
