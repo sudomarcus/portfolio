@@ -282,7 +282,7 @@
 	.pwrap:not(.open) .i-shrink, .pwrap.open .i-enlarge { display: none; }
 	.pwrap.open { z-index: auto; isolation: auto; }
 	.pwrap.open::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 1px solid var(--edge); border-radius: var(--r); pointer-events: none; }
-	.pwrap.open .player { position: fixed; z-index: 60; }
+	.pwrap.open .player { position: fixed; z-index: 60; transform-origin: 0 0; will-change: transform; }
 	.scrim { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; cursor: zoom-out; touch-action: none; }
 	html.locked { overflow: hidden; }
 
@@ -761,10 +761,21 @@
 		let shade = 0;
 		let ratio = 1;
 		let anim = 0;
+		let base = null;
+		let radius = 0;
+		// The player is laid out once at its enlarged size; each frame only moves and
+		// scales it with a transform, so the browser never re-lays out or re-sizes the
+		// video mid-animation.
+		function setBase(to) {
+			base = to;
+			player.style.left = base.x + 'px';
+			player.style.top = base.y + 'px';
+			player.style.width = base.w + 'px';
+		}
 		function place() {
-			player.style.left = rect.x + 'px';
-			player.style.top = rect.y + 'px';
-			player.style.width = rect.w + 'px';
+			const scale = rect.w / base.w;
+			player.style.transform = `translate(${rect.x - base.x}px, ${rect.y - base.y}px) scale(${scale})`;
+			player.style.borderRadius = (radius / scale) + 'px';
 			scrim.style.opacity = String(shade * 0.9);
 			if (halo) halo.style.opacity = String(parseFloat(getComputedStyle(halo.parentNode).getPropertyValue("--glow-strength")) * (1 - shade));
 		}
@@ -782,9 +793,15 @@
 			cancelAnimationFrame(anim);
 			const from = rect;
 			const shadeFrom = shade;
-			const start = performance.now();
+			// Advance by real frame time, but never more than 50ms per frame, so a
+			// slow first frame (new layers, first decode at the larger size) can't make
+			// the animation jump ahead.
+			let elapsed = 0;
+			let last = 0;
 			const step = (now) => {
-				const t = Math.min(1, (now - start) / 500);
+				if (last) elapsed += Math.min(now - last, 50);
+				last = now;
+				const t = Math.min(1, elapsed / 500);
 				const e = 1 - Math.pow(1 - t, 4);
 				rect = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e };
 				shade = shadeFrom + (shadeTo - shadeFrom) * e;
@@ -801,10 +818,12 @@
 					document.documentElement.classList.add('locked');
 					const box = player.getBoundingClientRect();
 					ratio = (box.height - 2) / (box.width - 2);
+					radius = parseFloat(getComputedStyle(player).borderTopLeftRadius) || 0;
 					rect = { x: box.left, y: box.top, w: box.width };
 					wrap.style.height = box.height + 'px';
 					wrap.classList.add('open');
 					scrim.hidden = false;
+					setBase(center());
 					place();
 				}
 				state = 'opening';
@@ -822,6 +841,8 @@
 					wrap.classList.remove('open');
 					wrap.style.height = '';
 					player.style.left = player.style.top = player.style.width = '';
+					player.style.transform = player.style.borderRadius = '';
+					base = null;
 					if (halo) halo.style.opacity = '';
 					scrim.hidden = true;
 					scrim.style.opacity = '';
@@ -829,8 +850,11 @@
 				});
 			},
 			fit() {
+				if (state === 'closed') return;
+				setBase(center());
 				if (state === 'open') { rect = center(); place(); }
 				else if (state === 'opening') glide(center(), 1, () => { state = 'open'; });
+				else place();
 			}
 		};
 		// Phones and tablets open the device's own fullscreen player instead:
